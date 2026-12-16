@@ -93,7 +93,9 @@ const S = {
   thShopOrders:['قيمة الطلبات','Order value'],
   thCommission:['عمولة الشركة','Platform fee'],
   thOwed:['مستحق للمتجر','Owed to shop'],
-  thShort:['فرق التحصيل','Collection gap'],
+  thShort:['غير محصّل','Uncollected'],
+  thCash:['محصّل نقدًا','Cash collected'],
+  platformCut:['لصالح المنصة','To the platform'],
   total:['الإجمالي','Total'],
   balanced:['مطابق','Settled'],
   short:['ناقص {v}','Short {v}'],
@@ -128,7 +130,7 @@ const t = (k, vars) => {
   return s;
 };
 const L = a => Array.isArray(a) ? (lang === 'ar' ? a[0] : a[1]) : a;
-const fmt = (n, d = 2) => Number(n).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmt = (n, d = 2) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 const money = n => lang === 'ar' ? fmt(n) + ' ر.س' : 'SAR ' + fmt(n);
 
 /* ---------- tenants: the whole pitch ---------- */
@@ -158,12 +160,12 @@ const SHOPS = [
 ];
 
 const DRIVERS = [
-  {id:'d1', name:['أحمد المصري','Ahmed Al Masri'], status:'free', load:0, area:['الروضة','Al Rawdah'], phone:'0551 204 118', collected:412.00, handover:412.00},
-  {id:'d2', name:['محمد البلوشي','Mohammed Al Balushi'], status:'busy', load:2, area:['العليا','Al Olaya'], phone:'0553 771 902', collected:268.50, handover:268.50},
-  {id:'d3', name:['راجيش كومار','Rajesh Kumar'], status:'free', load:0, area:['الملز','Al Malaz'], phone:'0556 330 447', collected:530.00, handover:500.00},
-  {id:'d4', name:['عبدالله الحربي','Abdullah Al Harbi'], status:'busy', load:1, area:['النزهة','Al Nuzhah'], phone:'0559 884 610', collected:187.00, handover:187.00},
-  {id:'d5', name:['سيد رحمن','Syed Rahman'], status:'free', load:0, area:['الشاطئ','Al Shati'], phone:'0547 512 096', collected:346.75, handover:346.75},
-  {id:'d6', name:['يوسف الشمري','Yousef Al Shammari'], status:'off', load:0, area:['الخبر','Al Khobar'], phone:'0538 220 371', collected:0, handover:0},
+  {id:'d1', name:['أحمد المصري','Ahmed Al Masri'], status:'free', load:0, done:4, area:['الروضة','Al Rawdah'], phone:'0551 204 118', collected:412.00, handover:412.00},
+  {id:'d2', name:['محمد البلوشي','Mohammed Al Balushi'], status:'busy', load:2, done:3, area:['العليا','Al Olaya'], phone:'0553 771 902', collected:268.50, handover:268.50},
+  {id:'d3', name:['راجيش كومار','Rajesh Kumar'], status:'free', load:0, done:6, area:['الملز','Al Malaz'], phone:'0556 330 447', collected:530.00, handover:500.00},
+  {id:'d4', name:['عبدالله الحربي','Abdullah Al Harbi'], status:'busy', load:1, done:5, area:['النزهة','Al Nuzhah'], phone:'0559 884 610', collected:187.00, handover:187.00},
+  {id:'d5', name:['سيد رحمن','Syed Rahman'], status:'free', load:0, done:5, area:['الشاطئ','Al Shati'], phone:'0547 512 096', collected:346.75, handover:346.75},
+  {id:'d6', name:['يوسف الشمري','Yousef Al Shammari'], status:'off', load:0, done:0, area:['الخبر','Al Khobar'], phone:'0538 220 371', collected:0, handover:0},
 ];
 
 const ORDERS = [
@@ -353,7 +355,7 @@ function dispatchScreen() {
             ${ORDERS.map(o => {
               const d = o.driver ? driverOf(o.driver) : null;
               return `<tr data-order="${o.id}" class="${state.selected === o.id ? 'sel' : ''}" tabindex="0">
-                <td><b>${o.id}</b><div class="area">${t('items', {n: o.items})}</div></td>
+                <td class="orderid"><b>${o.id}</b><div class="area">${t('items', {n: o.items})}</div></td>
                 <td class="shop">${L(shopOf(o).name)}</td>
                 <td class="area">${L(o.area)}</td>
                 <td class="right money">${money(o.amount)}</td>
@@ -512,7 +514,7 @@ function driverScreen() {
 
     <div class="grid" style="align-content:start">
       <section class="card">
-        <div class="hd"><h2>${t('asDriver')}</h2><div class="sub">${L(me.name)} · ${t('phoneLbl')} ${me.phone}</div></div>
+        <div class="hd"><h2>${t('asDriver')}</h2><div class="sub">${L(me.name)} · ${t('phoneLbl')} <span class="ltr">${me.phone}</span></div></div>
         <div class="bd">
           <div class="grid" style="gap:8px">
             <div class="kv"><span class="k">${t('thStatus')}</span><span class="v">${me.status === 'free' ? t('free') : t('busy')}</span></div>
@@ -651,7 +653,7 @@ function mapSvg(order) {
     <polyline points="${path}" fill="none" stroke="var(--brand)" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 7" opacity=".85"/>
     <g>
       <rect x="${DEPOT.x - 17}" y="${DEPOT.y - 17}" width="34" height="34" rx="9" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/>
-      <text x="${DEPOT.x}" y="${DEPOT.y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#3a2c00">⌂</text>
+      <path d="M${DEPOT.x - 9} ${DEPOT.y + 1} L${DEPOT.x} ${DEPOT.y - 9} L${DEPOT.x + 9} ${DEPOT.y + 1} L${DEPOT.x + 9} ${DEPOT.y + 10} L${DEPOT.x - 9} ${DEPOT.y + 10} Z" fill="#3a2c00"/>
       <text x="${DEPOT.x}" y="${DEPOT.y + 34}" text-anchor="middle" font-size="11.5" fill="#7a5a00" font-weight="700">${t('depot')}</text>
     </g>
     ${labels}
@@ -676,7 +678,7 @@ function recalcRoute() {
 function settleScreen() {
   const rows = DRIVERS.map(d => {
     const os = ORDERS.filter(o => o.driver === d.id);
-    return {d, orders: os.length, collected: d.collected, handover: d.handover, diff: d.collected - d.handover};
+    return {d, orders: d.done + os.length, collected: d.collected, handover: d.handover, diff: d.handover - d.collected};
   });
   const cashTotal = rows.reduce((a, r) => a + r.collected, 0);
   const handTotal = rows.reduce((a, r) => a + r.handover, 0);
@@ -685,8 +687,10 @@ function settleScreen() {
     const value = os.reduce((a, o) => a + o.amount, 0);
     const fee = value * sh.fee;
     const collected = os.filter(o => o.status === 'done').reduce((a, o) => a + o.amount, 0);
-    return {sh, n: os.length, value, fee, owed: value - fee, collected, gap: collected - value};
+    return {sh, n: os.length, value, fee, owed: value - fee, collected, open: value - collected};
   });
+  const cashShops = shopRows.reduce((a, r) => a + r.collected, 0);
+  const openShops = shopRows.reduce((a, r) => a + r.open, 0);
   const valueTotal = shopRows.reduce((a, r) => a + r.value, 0);
   const feeTotal = shopRows.reduce((a, r) => a + r.fee, 0);
   const owedTotal = shopRows.reduce((a, r) => a + r.owed, 0);
@@ -696,7 +700,7 @@ function settleScreen() {
     ${kpi(t('cashTotal'), money(cashTotal), t('today'))}
     ${kpi(t('thHandover'), money(handTotal), t('total'))}
     ${kpi(t('owedTotal'), money(owedTotal), t('feesTotal') + ' ' + money(feeTotal))}
-    ${kpi(t('thDiff'), money(cashTotal - handTotal), t('total'))}
+    ${kpi(t('thDiff'), money(Math.abs(handTotal - cashTotal)), handTotal >= cashTotal ? t('balanced') : t('short', {v: money(cashTotal - handTotal)}))}
   </div>
   <div class="grid settle">
     <section class="card">
@@ -718,7 +722,7 @@ function settleScreen() {
             }).join('')}
             <tr><td><b>${t('total')}</b></td><td class="right">${fmt(rows.reduce((a, r) => a + r.orders, 0), 0)}</td>
               <td class="right money">${money(cashTotal)}</td><td class="right money">${money(handTotal)}</td>
-              <td class="right money ${Math.abs(cashTotal - handTotal) < 0.005 ? 'diff-pos' : 'diff-neg'}">${money(cashTotal - handTotal)}</td></tr>
+              <td class="right money ${Math.abs(handTotal - cashTotal) < 0.005 ? 'diff-pos' : 'diff-neg'}">${Math.abs(handTotal - cashTotal) < 0.005 ? t('balanced') : money(Math.abs(handTotal - cashTotal))}</td></tr>
           </tbody>
         </table>
       </div>
@@ -729,17 +733,20 @@ function settleScreen() {
       <div class="bd tight">
         <table>
           <thead><tr><th>${t('thShop')}</th><th class="right">${t('thShopOrders')}</th>
-            <th class="right">${t('thCommission')}</th><th class="right">${t('thOwed')}</th><th class="right">${t('thShort')}</th></tr></thead>
+            <th class="right">${t('thCommission')}</th><th class="right">${t('thOwed')}</th>
+            <th class="right">${t('thCash')}</th><th class="right">${t('thShort')}</th></tr></thead>
           <tbody>
             ${shopRows.map(r => `<tr>
               <td><b>${L(r.sh.name)}</b><div class="area">${L(r.sh.area)} · ${fmt(r.sh.fee * 100, 0)}%</div></td>
               <td class="right money">${money(r.value)}</td>
               <td class="right money">${money(r.fee)}</td>
               <td class="right money">${money(r.owed)}</td>
-              <td class="right money ${Math.abs(r.gap) < 0.005 ? 'diff-pos' : 'diff-neg'}">${Math.abs(r.gap) < 0.005 ? t('balanced') : money(r.gap)}</td>
+              <td class="right money">${money(r.collected)}</td>
+              <td class="right money" style="color:${r.open > 0.005 ? 'var(--warn)' : 'var(--ok)'}">${r.open > 0.005 ? money(r.open) : t('balanced')}</td>
             </tr>`).join('')}
             <tr><td><b>${t('total')}</b></td><td class="right money">${money(valueTotal)}</td>
-              <td class="right money">${money(feeTotal)}</td><td class="right money">${money(owedTotal)}</td><td class="right"></td></tr>
+              <td class="right money">${money(feeTotal)}</td><td class="right money">${money(owedTotal)}</td>
+              <td class="right money">${money(cashShops)}</td><td class="right money" style="color:var(--warn)">${money(openShops)}</td></tr>
           </tbody>
         </table>
       </div>

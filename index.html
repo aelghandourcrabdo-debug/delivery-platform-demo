@@ -85,7 +85,7 @@
   .card .hd h2{font-size:15px;margin:0;font-weight:700}
   .card .hd .sub{font-size:12.5px;color:var(--muted)}
   .card .bd{padding:14px 16px}
-  .card .bd.tight{padding:8px 10px}
+  .card .bd.tight{padding:8px 10px;overflow-x:auto}
 
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
   @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -203,6 +203,23 @@
   .diff-pos{color:var(--ok)} .diff-neg{color:var(--bad)}
   .right{text-align:end}
   .hide{display:none !important}
+  .orderid{white-space:nowrap}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .pill.plat{background:#eef2f1;color:#40514d}
+  @media (max-width:760px){
+    .toprow{gap:9px}
+    .logo{order:1;flex:1 1 auto}
+    .lang{order:2}
+    .tenants{order:3;width:100%;overflow-x:auto;justify-content:flex-start}
+    .tenant{padding:7px 9px;font-size:12px}
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi{padding:10px}
+    .kpi .val{font-size:19px}
+    table{min-width:560px}
+    .phone{width:100%;border-radius:26px;padding:8px}
+    .screen{border-radius:20px;min-height:520px}
+    nav.tabs button{padding:12px 10px;font-size:13px}
+  }
 </style>
 </head>
 <body>
