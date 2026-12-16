@@ -73,6 +73,7 @@
   main{padding:20px 0 56px}
 
   .grid{display:grid;gap:16px}
+  .grid > *{min-width:0}
   .grid.two{grid-template-columns:1.55fr 1fr}
   .grid.three{grid-template-columns:repeat(3,1fr)}
   .grid.settle{grid-template-columns:1fr 1fr}
@@ -226,6 +227,6 @@
 <div class="strip"><div class="wrap"><span class="dot"></span><span id="stripText"></span></div></div>
 <div id="app"></div>
 <div class="toast" id="toast" hidden></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
